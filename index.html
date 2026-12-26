@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c1118" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lüftung Lübben" />
   <title>Taupunkt- &amp; Lüftungs-Rechner · Lübben</title>
   <style>
     :root {
+      color-scheme: light dark;
+
       --bg: #f3f5f8;
       --surface: #ffffff;
       --surface-subtle: #f8fafc;
@@ -38,13 +43,16 @@
       --info-text: #1e40af;
       --info-badge: #3b82f6;
 
+      --kpi-bg: rgba(255, 255, 255, 0.62);
+      --kpi-border: rgba(15, 23, 42, 0.08);
+
       --radius: 18px;
       --radius-sm: 12px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
+      :root {
         --bg: #0c1118;
         --surface: #151c27;
         --surface-subtle: #1c2533;
@@ -54,61 +62,31 @@
         --accent: #60a5fa;
         --accent-soft: rgba(96, 165, 250, 0.14);
 
-        --ok-bg: rgba(16, 185, 129, 0.13);
-        --ok-border: rgba(16, 185, 129, 0.35);
+        --ok-bg: #0f2922;
+        --ok-border: #1e5b49;
         --ok-text: #a7f3d0;
         --ok-badge: #10b981;
 
-        --warn-bg: rgba(245, 158, 11, 0.14);
-        --warn-border: rgba(245, 158, 11, 0.35);
+        --warn-bg: #2a210f;
+        --warn-border: #664d16;
         --warn-text: #fde68a;
         --warn-badge: #f59e0b;
 
-        --bad-bg: rgba(239, 68, 68, 0.14);
-        --bad-border: rgba(239, 68, 68, 0.35);
+        --bad-bg: #2c1418;
+        --bad-border: #6b242c;
         --bad-text: #fecaca;
         --bad-badge: #ef4444;
 
-        --info-bg: rgba(59, 130, 246, 0.14);
-        --info-border: rgba(59, 130, 246, 0.35);
+        --info-bg: #122138;
+        --info-border: #234678;
         --info-text: #bfdbfe;
         --info-badge: #3b82f6;
 
+        --kpi-bg: rgba(0, 0, 0, 0.24);
+        --kpi-border: rgba(255, 255, 255, 0.10);
+
         --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
       }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0c1118;
-      --surface: #151c27;
-      --surface-subtle: #1c2533;
-      --text: #f3f6fb;
-      --text-muted: #98a4b8;
-      --border: #263244;
-      --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.14);
-
-      --ok-bg: rgba(16, 185, 129, 0.13);
-      --ok-border: rgba(16, 185, 129, 0.35);
-      --ok-text: #a7f3d0;
-      --ok-badge: #10b981;
-
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fde68a;
-      --warn-badge: #f59e0b;
-
-      --bad-bg: rgba(239, 68, 68, 0.14);
-      --bad-border: rgba(239, 68, 68, 0.35);
-      --bad-text: #fecaca;
-      --bad-badge: #ef4444;
-
-      --info-bg: rgba(59, 130, 246, 0.14);
-      --info-border: rgba(59, 130, 246, 0.35);
-      --info-text: #bfdbfe;
-      --info-badge: #3b82f6;
-
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
 
     * {
@@ -143,6 +121,10 @@
       padding: 4px 2px 2px;
     }
 
+    .title-group {
+      min-width: 0;
+    }
+
     .title-group h1 {
       margin: 0;
       font-size: 1.25rem;
@@ -157,11 +139,15 @@
       align-items: center;
       gap: 6px;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .dot {
       width: 7px;
       height: 7px;
+      flex: 0 0 7px;
       border-radius: 50%;
       background: var(--ok-badge);
       display: inline-block;
@@ -184,6 +170,7 @@
     .header-actions {
       display: flex;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -194,7 +181,7 @@
       border-radius: 12px;
       height: 38px;
       min-width: 38px;
-      padding: 0 10px;
+      padding: 0 12px;
       font-size: 0.85rem;
       font-weight: 600;
       display: inline-flex;
@@ -225,6 +212,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: nowrap;
     }
 
     .card-title {
@@ -234,14 +222,25 @@
       letter-spacing: 0.05em;
       color: var(--text-muted);
       margin: 0;
+      white-space: nowrap;
     }
 
-    /* Verdict Banner */
+    .comfort-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Verdict Banner – komplett höhenstabil gegen Layout-Shift */
     .verdict {
       border-radius: var(--radius);
-      padding: 18px 16px;
+      padding: 16px;
       border: 1.5px solid var(--border);
-      transition: background 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
     .verdict.ok {
@@ -268,25 +267,26 @@
       color: var(--info-text);
     }
 
-    .verdict-top {
+    .verdict-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .verdict-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: 4px 10px;
       border-radius: 999px;
       color: #fff;
-      margin-bottom: 8px;
+      white-space: nowrap;
+      line-height: 1.2;
     }
 
     .verdict.ok .verdict-badge { background: var(--ok-badge); }
@@ -294,47 +294,76 @@
     .verdict.bad .verdict-badge { background: var(--bad-badge); }
     .verdict.info .verdict-badge { background: var(--info-badge); }
 
-    .verdict-headline {
-      margin: 0;
-      font-size: 1.32rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+    .verdict-note {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.85;
+      white-space: nowrap;
     }
 
+    .verdict-headline {
+      margin: 0;
+      font-size: clamp(1.08rem, 4.4vw, 1.28rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Feste Zeilenhöhe reservieren (3 Zeilen auf normalen Phones, 4 auf sehr schmalen) */
     .verdict-reason {
-      margin: 8px 0 0;
-      font-size: 0.92rem;
-      line-height: 1.45;
+      margin: 7px 0 12px;
+      font-size: 0.88rem;
+      line-height: 1.42;
+      min-height: 4.35em;
       opacity: 0.95;
     }
 
-    .verdict-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .pill {
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .pill {
-        background: rgba(0, 0, 0, 0.25);
-        border-color: rgba(255, 255, 255, 0.12);
+    @media (max-width: 374px) {
+      .verdict-reason {
+        min-height: 5.75em;
       }
     }
 
-    :root[data-theme="dark"] .pill {
-      background: rgba(0, 0, 0, 0.25);
-      border-color: rgba(255, 255, 255, 0.12);
+    /* Fixe 3-Spalten-KPI-Leiste – bricht niemals in eine 2. Zeile um */
+    .verdict-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .verdict-kpi {
+      background: var(--kpi-bg);
+      border: 1px solid var(--kpi-border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .verdict-kpi-label {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .verdict-kpi-val {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
     }
 
     /* Comparison Table Grid */
@@ -349,16 +378,19 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px;
+      min-width: 0;
     }
 
     .metric-col-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
+      white-space: nowrap;
     }
 
     .metric-big {
@@ -411,7 +443,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .delta-val {
@@ -466,7 +498,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
     .step-btn:active {
@@ -474,7 +506,7 @@
     }
 
     .num-input {
-      width: 62px;
+      width: 60px;
       border: none;
       background: transparent;
       color: var(--text);
@@ -500,7 +532,8 @@
       outline: none;
       accent-color: var(--accent);
       cursor: pointer;
-      margin: 4px 0;
+      margin: 6px 0 2px;
+      touch-action: pan-y;
     }
 
     /* Mode Switch (Live vs Manuell) */
@@ -510,6 +543,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 2px;
+      flex-shrink: 0;
     }
 
     .segmented button {
@@ -522,12 +556,13 @@
       padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .segmented button.active {
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
     .outdoor-meta {
@@ -536,7 +571,7 @@
       gap: 8px;
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
 
     .outdoor-chip {
@@ -548,7 +583,7 @@
     }
 
     .manual-outdoor {
-      margin-top: 10px;
+      margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
     }
@@ -578,7 +613,7 @@
     }
 
     .mini-stat-value {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -675,27 +710,38 @@
       </div>
       <div class="header-actions">
         <button id="refreshBtn" class="icon-btn" type="button" title="Außendaten aktualisieren">↻ Live</button>
-        <button id="themeBtn" class="icon-btn" type="button" title="Hell/Dunkel umschalten">◐</button>
       </div>
     </header>
 
-    <!-- Haupt-Empfehlung -->
+    <!-- Haupt-Empfehlung (höhenstabil – verschiebt nichts darunter) -->
     <section id="verdictBox" class="verdict info" aria-live="polite">
-      <div class="verdict-top">
-        <div>
-          <div id="verdictBadge" class="verdict-badge">Berechne…</div>
-          <h2 id="verdictHeadline" class="verdict-headline">Werte werden ausgewertet</h2>
+      <div class="verdict-head">
+        <div id="verdictBadge" class="verdict-badge">Berechne…</div>
+        <span id="verdictNote" class="verdict-note"></span>
+      </div>
+      <h2 id="verdictHeadline" class="verdict-headline">Werte werden ausgewertet</h2>
+      <p id="verdictReason" class="verdict-reason">Die aktuellen Raum- und Außendaten werden physikalisch verglichen.</p>
+      <div class="verdict-kpis">
+        <div class="verdict-kpi">
+          <span class="verdict-kpi-label">Δ Absolut</span>
+          <span id="kpiDelta" class="verdict-kpi-val">–</span>
+        </div>
+        <div class="verdict-kpi">
+          <span class="verdict-kpi-label">Ziel r.F.</span>
+          <span id="kpiTarget" class="verdict-kpi-val">–</span>
+        </div>
+        <div class="verdict-kpi">
+          <span class="verdict-kpi-label">Stoßlüften</span>
+          <span id="kpiAction" class="verdict-kpi-val">–</span>
         </div>
       </div>
-      <p id="verdictReason" class="verdict-reason"></p>
-      <div id="verdictPills" class="verdict-pills"></div>
     </section>
 
     <!-- Innenraum Eingabe -->
     <section class="card">
       <div class="card-header">
         <h2 class="card-title">Innenraum (Wohnung)</h2>
-        <span id="indoorComfortTag" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);"></span>
+        <span id="indoorComfortTag" class="comfort-tag"></span>
       </div>
 
       <div class="control-block">
@@ -785,7 +831,7 @@
     <!-- Außendaten: Live Open-Meteo oder eigener Sensor -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">Außenwerte · Lübben (Spreewald)</h2>
+        <h2 class="card-title">Außenwerte · Lübben</h2>
         <div class="segmented" role="tablist" aria-label="Quelle für Außenwerte">
           <button id="modeLiveBtn" type="button" class="active">Open-Meteo</button>
           <button id="modeManualBtn" type="button">Eigener Sensor</button>
@@ -861,8 +907,8 @@
     <!-- 18-Stunden Lüftungsfenster -->
     <section id="forecastCard" class="card hidden">
       <div class="card-header">
-        <h2 class="card-title">Beste Lüftungsfenster (nächste 18 h)</h2>
-        <span id="bestWindowLabel" style="font-size:0.76rem;font-weight:700;color:var(--ok-badge);"></span>
+        <h2 class="card-title">Beste Lüftungsfenster (18 h)</h2>
+        <span id="bestWindowLabel" style="font-size:0.76rem;font-weight:700;color:var(--ok-badge);white-space:nowrap;"></span>
       </div>
       <div id="forecastStrip" class="forecast-strip"></div>
     </section>
@@ -876,7 +922,7 @@
     (function () {
       const LAT = 51.9410;
       const LON = 13.8965;
-      const STORAGE_KEY = "lueftungsrechner_luebben_v1";
+      const STORAGE_KEY = "lueftungsrechner_luebben_v2";
 
       const state = {
         inTemp: 19.0,
@@ -917,7 +963,6 @@
         return (216.7 * vp) / (tC + 273.15); // g/m³
       }
 
-      // Wandtemperatur, bei der an der Oberfläche genau targetRh (z.B. 80 %) erreicht wird
       function surfaceTempForRh(vpHpa, targetRh) {
         const neededEs = vpHpa / (targetRh / 100);
         if (neededEs <= 0) return -50;
@@ -1036,7 +1081,7 @@
         const deltaTd = inTd - outTd; // > 0 => draußen trockener
         const afterRhRaw = (outVp / saturationVaporPressure(inT)) * 100;
         const afterRh = Math.min(100, Math.max(1, afterRhRaw));
-        const realisticAfterRh = inRh + (afterRh - inRh) * 0.72; // ~72 % Austausch bei Stoßlüften
+        const realisticAfterRh = inRh + (afterRh - inRh) * 0.72;
 
         const duration = estimateDuration(inT, outT, state.mode === "live" ? state.windKmh : null);
 
@@ -1044,84 +1089,86 @@
         let badge = "";
         let headline = "";
         let reason = "";
-        const pills = [];
+        let actionShort = duration;
+        const note = (inT <= 19.5 && inRh >= 58) ? "Kühler Raum: ≤ 55 %" : "";
 
-        // Entscheidungslogik
+        // Prägnante, einheitlich lange Texte verhindern Höhen-Sprünge
         if (deltaTd >= 0.8 || deltaAf >= 0.5) {
-          // Außenluft ist klar absolut trockener
           if (inRh >= 60) {
             level = "ok";
-            badge = "Empfehlung · Entfeuchten";
+            badge = "Entfeuchten";
             headline = "Ja, jetzt kräftig stoßlüften!";
-            reason = `Die Außenluft ist absolut um ${formatDE(deltaAf, 1)} g/m³ trockener. Bei ${formatDE(inRh, 0)} % innen lohnt sich Lüften sofort – nach dem Erwärmen auf ${formatDE(inT, 1)} °C sinkt die Feuchte Richtung ${formatDE(realisticAfterRh, 0)} % (theoretisch ${formatDE(afterRh, 0)} %).`;
+            reason = `Außenluft ist um ${formatDE(deltaAf, 1)} g/m³ trockener. Nach Erwärmung auf ${formatDE(inT, 1)} °C sinkt die Feuchte Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            actionShort = duration;
           } else if (inRh >= 45) {
             if (afterRh < 35) {
               level = "warn";
               badge = "Kurz lüften";
-              headline = "Nur kurz für Frischluft (max. 3 Min)";
-              reason = `Deine Raumluft liegt mit ${formatDE(inRh, 0)} % bereits im Wohlfühlbereich. Draußen ist es extrem trocken (${formatDE(outAf, 1)} g/m³) – langes Lüften drückt die Feuchte unter 40 % und begünstigt trockene Luft / Statik.`;
+              headline = "Nur kurz für Frischluft";
+              reason = `Drinnen passt es (${formatDE(inRh, 0)} %), draußen ist es sehr trocken (${formatDE(outAf, 1)} g/m³). Langes Lüften drückt unter 40 %.`;
+              actionShort = "max. 3 Min";
             } else {
               level = "ok";
-              badge = "Empfehlung · Ideal";
+              badge = "Ideal";
               headline = "Ja, Lüften lohnt sich";
-              reason = `Außenluft bringt Frische und entfeuchtet sanft um ${formatDE(deltaAf, 1)} g/m³. Nach dem Schließen und Aufwärmen auf ${formatDE(inT, 1)} °C landet der Raum bei angenehmen ca. ${formatDE(realisticAfterRh, 0)} %.`;
+              reason = `Außenluft bringt Frische und entfeuchtet um ${formatDE(deltaAf, 1)} g/m³. Danach landet der Raum bei angenehmen ca. ${formatDE(realisticAfterRh, 0)} %.`;
+              actionShort = duration;
             }
           } else if (inRh >= 40) {
             level = "info";
-            badge = "Optional · Frischluft";
-            headline = "Nur bei Bedarf kurz stoßlüften";
-            reason = `Mit ${formatDE(inRh, 0)} % bist du bereits am unteren Wohlfühlrand. Draußen ist es noch trockener – kurzes Stoßlüften für Sauerstoff ist okay, danach Fenster direkt wieder schließen.`;
+            badge = "Optional";
+            headline = "Nur kurz für Frischluft";
+            reason = `Mit ${formatDE(inRh, 0)} % bist du am unteren Wohlfühlrand. Kurz für Sauerstoff öffnen, danach Fenster direkt wieder schließen.`;
+            actionShort = "2–3 Min";
           } else {
             level = "warn";
-            badge = "Achtung · Sehr trocken";
-            headline = "Nur minimal lüften (Luft schon trocken)";
-            reason = `Drinnen sind es nur ${formatDE(inRh, 0)} % und die Außenluft ist absolut noch trockener (${formatDE(outAf, 1)} g/m³). Langes Lüften senkt die Feuchte weiter Richtung ${formatDE(afterRh, 0)} %.`;
+            badge = "Sehr trocken";
+            headline = "Nur minimal lüften";
+            reason = `Innen sind es nur ${formatDE(inRh, 0)} %, draußen ist es noch trockener (${formatDE(outAf, 1)} g/m³). Langes Lüften senkt weiter auf ~${formatDE(afterRh, 0)} %.`;
+            actionShort = "max. 2 Min";
           }
         } else if (deltaTd <= -0.8 || deltaAf <= -0.5) {
-          // Außenluft ist absolut feuchter
           if (inRh < 40 && afterRh <= 55) {
             level = "ok";
-            badge = "Empfehlung · Sanft befeuchten";
-            headline = "Ja, Lüften hebt die trockene Luft leicht an";
-            reason = `Deine Wohnung ist mit ${formatDE(inRh, 0)} % recht trocken. Die Außenluft enthält ${formatDE(-deltaAf, 1)} g/m³ mehr Wasser und bringt den Raum Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            badge = "Sanft befeuchten";
+            headline = "Ja, hebt trockene Luft an";
+            reason = `Die Wohnung ist recht trocken (${formatDE(inRh, 0)} %). Außenluft liefert +${formatDE(-deltaAf, 1)} g/m³ und hebt sanft Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            actionShort = duration;
           } else if (inT >= 23 && outT <= inT - 3 && afterRh <= 62) {
             level = "warn";
-            badge = "Abwägen · Nur zum Kühlen";
-            headline = "Feuchte steigt – nur kurz zum Kühlen";
-            reason = `Draußen ist es kühler (${formatDE(outT, 1)} °C), aber absolut feuchter (+${formatDE(-deltaAf, 1)} g/m³). Zum Abkühlen kurz okay, die Raumfeuchte steigt dadurch aber Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            badge = "Nur zum Kühlen";
+            headline = "Feuchte steigt · nur kühlen";
+            reason = `Draußen ist es kühler (${formatDE(outT, 1)} °C), aber um ${formatDE(-deltaAf, 1)} g/m³ feuchter. Raumfeuchte steigt Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            actionShort = "kurz kühlen";
           } else {
             level = "bad";
             badge = "Fenster zu";
-            headline = "Nein, Fenster geschlossen halten!";
-            reason = `Die Außenluft enthält absolut ${formatDE(-deltaAf, 1)} g/m³ mehr Wasser als deine Raumluft (Taupunkt draußen ${formatDE(outTd, 1)} °C vs. drinnen ${formatDE(inTd, 1)} °C). Lüften holt Feuchtigkeit rein und hebt den Wert Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            headline = "Nein, Fenster zu lassen!";
+            reason = `Außenluft trägt ${formatDE(-deltaAf, 1)} g/m³ mehr Wasser (Taupunkt ${formatDE(outTd, 1)} °C vs. ${formatDE(inTd, 1)} °C). Lüften hebt Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+            actionShort = "Fenster zu";
           }
         } else {
-          // Praktisch gleich
           if (inT >= 22.5 && outT <= inT - 2.5) {
             level = "info";
-            badge = "Neutral · Kühleffekt";
-            headline = "Für Feuchte neutral – gut zum Kühlen";
-            reason = `Innen- und Außenluft tragen fast gleich viel Wasser (${formatDE(inAf, 1)} vs. ${formatDE(outAf, 1)} g/m³). Du entfeuchtest nicht, kannst aber die kühle Außenluft von ${formatDE(outT, 1)} °C mitnehmen.`;
+            badge = "Kühleffekt";
+            headline = "Feuchte neutral · gut zum Kühlen";
+            reason = `Innen (${formatDE(inAf, 1)} g/m³) und außen (${formatDE(outAf, 1)} g/m³) fast gleich. Keine Entfeuchtung, aber ${formatDE(outT, 1)} °C Kühle nutzbar.`;
+            actionShort = duration;
           } else {
             level = "warn";
             badge = "Neutral";
             headline = "Kein Entfeuchtungseffekt";
-            reason = `Die absolute Wassermenge ist drinnen (${formatDE(inAf, 1)} g/m³) und draußen (${formatDE(outAf, 1)} g/m³) nahezu identisch. Nur kurz für Frischluft/CO₂ öffnen – die Luftfeuchtigkeit bleibt fast unverändert.`;
+            reason = `Absolut fast identisch (${formatDE(inAf, 1)} vs. ${formatDE(outAf, 1)} g/m³). Nur kurz für Frischluft/CO₂ öffnen – Feuchte bleibt nahezu gleich.`;
+            actionShort = "nur CO₂";
           }
         }
 
-        // Zusätzliche Praxis-Hinweise als Pills
-        pills.push(`Δ Absolut: ${deltaAf >= 0 ? "−" : "+"}${formatDE(Math.abs(deltaAf), 1)} g/m³`);
-        pills.push(`Ziel r.F.: ~${formatDE(afterRh, 0)} %`);
-        if (level === "ok" || level === "info") {
-          pills.push(`Dauer: ${duration}`);
-        }
-        if (inT <= 19.5 && inRh >= 58) {
-          pills.push("Kühler Raum: ≤ 55 % anpeilen");
-        }
+        const kpiDelta = `${deltaAf >= 0 ? "−" : "+"}${formatDE(Math.abs(deltaAf), 1)} g/m³`;
+        const kpiTarget = `~${formatDE(afterRh, 0)} %`;
 
         return {
-          level, badge, headline, reason, pills,
+          level, badge, note, headline, reason,
+          kpiDelta, kpiTarget, actionShort,
           inAf, outAf, inTd, outTd, inVp, outVp,
           deltaAf, deltaTd, afterRh, realisticAfterRh, duration
         };
@@ -1130,21 +1177,16 @@
       function render() {
         const res = evaluateVerdict(state.inTemp, state.inRh, state.outTemp, state.outRh);
 
-        // Verdict
+        // Verdict (komplett fixe Slots -> 0 Layout-Shift)
         const box = $("verdictBox");
         box.className = `verdict ${res.level}`;
         $("verdictBadge").textContent = res.badge;
+        $("verdictNote").textContent = res.note;
         $("verdictHeadline").textContent = res.headline;
         $("verdictReason").textContent = res.reason;
-
-        const pillsEl = $("verdictPills");
-        pillsEl.innerHTML = "";
-        res.pills.forEach((p) => {
-          const span = document.createElement("span");
-          span.className = "pill";
-          span.textContent = p;
-          pillsEl.appendChild(span);
-        });
+        $("kpiDelta").textContent = res.kpiDelta;
+        $("kpiTarget").textContent = res.kpiTarget;
+        $("kpiAction").textContent = res.actionShort;
 
         // Comfort tag indoor
         let comfortText = "Ideal (40–55 %)";
@@ -1153,7 +1195,7 @@
           comfortText = "Zu feucht (≥ 60 %)";
           comfortColor = "var(--bad-badge)";
         } else if (state.inRh > 55) {
-          comfortText = state.inT <= 19.5 ? "Grenzwertig für kühlen Raum" : "Leicht erhöht";
+          comfortText = state.inT <= 19.5 ? "Grenzwertig" : "Leicht erhöht";
           comfortColor = "var(--warn-badge)";
         } else if (state.inRh < 40) {
           comfortText = "Eher trocken (< 40 %)";
@@ -1227,7 +1269,7 @@
           return { ...h, af, td };
         });
 
-        $("bestWindowLabel").textContent = bestHour ? `Trockenste Luft: ${bestHour} (${formatDE(minAf, 1)} g/m³)` : "";
+        $("bestWindowLabel").textContent = bestHour ? `Best: ${bestHour} (${formatDE(minAf, 1)} g/m³)` : "";
 
         enriched.forEach((h) => {
           const diffTd = inTd - h.td;
@@ -1288,7 +1330,6 @@
             state.outRh = c.relative_humidity_2m;
           }
 
-          // Parse next 18 hours from current time
           state.hourly = [];
           if (data.hourly && Array.isArray(data.hourly.time)) {
             const now = new Date();
@@ -1402,18 +1443,6 @@
         state.mode = "live";
         syncInputs();
         fetchOpenMeteo();
-      });
-
-      // Theme Toggle
-      $("themeBtn").addEventListener("click", () => {
-        const root = document.documentElement;
-        const current = root.getAttribute("data-theme");
-        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        if (!current) {
-          root.setAttribute("data-theme", prefersDark ? "light" : "dark");
-        } else {
-          root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
-        }
       });
 
       // Init
