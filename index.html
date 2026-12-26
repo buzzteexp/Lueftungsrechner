@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lüftung Lübben" />
+  <title>Taupunkt- &amp; Lüftungs-Rechner · Lübben</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #111827;
+      --text-muted: #5b6475;
+      --border: #e5e9f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --ok-badge: #10b981;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --warn-badge: #f59e0b;
+
+      --bad-bg: #fef2f2;
+      --bad-border: #fecaca;
+      --bad-text: #991b1b;
+      --bad-badge: #ef4444;
+
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+      --info-badge: #3b82f6;
+
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1118;
+        --surface: #151c27;
+        --surface-subtle: #1c2533;
+        --text: #f3f6fb;
+        --text-muted: #98a4b8;
+        --border: #263244;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+
+        --ok-bg: rgba(16, 185, 129, 0.13);
+        --ok-border: rgba(16, 185, 129, 0.35);
+        --ok-text: #a7f3d0;
+        --ok-badge: #10b981;
+
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-border: rgba(245, 158, 11, 0.35);
+        --warn-text: #fde68a;
+        --warn-badge: #f59e0b;
+
+        --bad-bg: rgba(239, 68, 68, 0.14);
+        --bad-border: rgba(239, 68, 68, 0.35);
+        --bad-text: #fecaca;
+        --bad-badge: #ef4444;
+
+        --info-bg: rgba(59, 130, 246, 0.14);
+        --info-border: rgba(59, 130, 246, 0.35);
+        --info-text: #bfdbfe;
+        --info-badge: #3b82f6;
+
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1118;
+      --surface: #151c27;
+      --surface-subtle: #1c2533;
+      --text: #f3f6fb;
+      --text-muted: #98a4b8;
+      --border: #263244;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+
+      --ok-bg: rgba(16, 185, 129, 0.13);
+      --ok-border: rgba(16, 185, 129, 0.35);
+      --ok-text: #a7f3d0;
+      --ok-badge: #10b981;
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fde68a;
+      --warn-badge: #f59e0b;
+
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-border: rgba(239, 68, 68, 0.35);
+      --bad-text: #fecaca;
+      --bad-badge: #ef4444;
+
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --info-border: rgba(59, 130, 246, 0.35);
+      --info-text: #bfdbfe;
+      --info-badge: #3b82f6;
+
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 2px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-badge);
+      display: inline-block;
+    }
+
+    .dot.loading {
+      background: var(--warn-badge);
+      animation: pulse 1.1s infinite;
+    }
+
+    .dot.error {
+      background: var(--bad-badge);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Verdict Banner */
+    .verdict {
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      border: 1.5px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .verdict.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .verdict.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .verdict.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .verdict.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .verdict.ok .verdict-badge { background: var(--ok-badge); }
+    .verdict.warn .verdict-badge { background: var(--warn-badge); }
+    .verdict.bad .verdict-badge { background: var(--bad-badge); }
+    .verdict.info .verdict-badge { background: var(--info-badge); }
+
+    .verdict-headline {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .verdict-reason {
+      margin: 8px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      opacity: 0.95;
+    }
+
+    .verdict-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .pill {
+        background: rgba(0, 0, 0, 0.25);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    :root[data-theme="dark"] .pill {
+      background: rgba(0, 0, 0, 0.25);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Comparison Table Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-col {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .metric-col-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-big {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .metric-sublist {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metric-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .metric-row span:last-child {
+      font-weight: 600;
+    }
+
+    /* Delta Bar */
+    .delta-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .delta-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Controls */
+    .control-block {
+      margin-bottom: 14px;
+    }
+
+    .control-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .step-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      width: 34px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .step-btn:active {
+      transform: scale(0.94);
+    }
+
+    .num-input {
+      width: 62px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .unit-tag {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-right: 6px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 4px 0;
+    }
+
+    /* Mode Switch (Live vs Manuell) */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .outdoor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .outdoor-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .manual-outdoor {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mold & Physics details */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-stat {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .mini-stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Forecast strip */
+    .forecast-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hour-card {
+      flex: 0 0 80px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-card.best {
+      border-color: var(--ok-badge);
+      background: var(--ok-bg);
+    }
+
+    .hour-time {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hour-af {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .hour-temp {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hour-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .hour-tag.good { background: var(--ok-bg); color: var(--ok-text); }
+    .hour-tag.mid  { background: var(--warn-bg); color: var(--warn-text); }
+    .hour-tag.bad  { background: var(--bad-bg); color: var(--bad-text); }
+
+    /* Error notice */
+    .notice {
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      margin-bottom: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding: 4px 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Lüftungs-Rechner</h1>
+        <div class="subtitle">
+          <span id="statusDot" class="dot loading"></span>
+          <span id="statusText">Lade Lübben-Daten (Open-Meteo)…</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="refreshBtn" class="icon-btn" type="button" title="Außendaten aktualisieren">↻ Live</button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Hell/Dunkel umschalten">◐</button>
+      </div>
+    </header>
+
+    <!-- Haupt-Empfehlung -->
+    <section id="verdictBox" class="verdict info" aria-live="polite">
+      <div class="verdict-top">
+        <div>
+          <div id="verdictBadge" class="verdict-badge">Berechne…</div>
+          <h2 id="verdictHeadline" class="verdict-headline">Werte werden ausgewertet</h2>
+        </div>
+      </div>
+      <p id="verdictReason" class="verdict-reason"></p>
+      <div id="verdictPills" class="verdict-pills"></div>
+    </section>
+
+    <!-- Innenraum Eingabe -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Innenraum (Wohnung)</h2>
+        <span id="indoorComfortTag" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);"></span>
+      </div>
+
+      <div class="control-block">
+        <div class="control-top">
+          <label class="control-label" for="inTempNum">Innentemperatur</label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="inTemp" data-delta="-0.5">−</button>
+            <input id="inTempNum" class="num-input" type="number" inputmode="decimal" step="0.1" min="10" max="35" value="19.0" />
+            <span class="unit-tag">°C</span>
+            <button class="step-btn" type="button" data-target="inTemp" data-delta="0.5">+</button>
+          </div>
+        </div>
+        <input id="inTempRange" type="range" min="14" max="30" step="0.1" value="19.0" aria-label="Innentemperatur" />
+      </div>
+
+      <div class="control-block">
+        <div class="control-top">
+          <label class="control-label" for="inRhNum">Relative Luftfeuchtigkeit</label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="inRh" data-delta="-1">−</button>
+            <input id="inRhNum" class="num-input" type="number" inputmode="numeric" step="1" min="15" max="95" value="58" />
+            <span class="unit-tag">%</span>
+            <button class="step-btn" type="button" data-target="inRh" data-delta="1">+</button>
+          </div>
+        </div>
+        <input id="inRhRange" type="range" min="20" max="85" step="1" value="58" aria-label="Relative Luftfeuchtigkeit innen" />
+      </div>
+    </section>
+
+    <!-- Vergleich Absolute Feuchte & Taupunkt -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Physik-Vergleich (Absolut)</h2>
+        <span style="font-size:0.76rem;color:var(--text-muted);">Magnus-Formel</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="metric-col">
+          <div class="metric-col-label">
+            <span>Drinnen</span>
+            <span id="inQuickVal">19,0 °C · 58 %</span>
+          </div>
+          <div>
+            <span id="inAfVal" class="metric-big">–</span>
+            <span class="metric-unit">g/m³</span>
+          </div>
+          <div class="metric-sublist">
+            <div class="metric-row">
+              <span>Taupunkt</span>
+              <span id="inDewVal">– °C</span>
+            </div>
+            <div class="metric-row">
+              <span>Dampfdruck</span>
+              <span id="inVpVal">– hPa</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-col">
+          <div class="metric-col-label">
+            <span id="outColLabel">Draußen (Live)</span>
+            <span id="outQuickVal">– °C · – %</span>
+          </div>
+          <div>
+            <span id="outAfVal" class="metric-big">–</span>
+            <span class="metric-unit">g/m³</span>
+          </div>
+          <div class="metric-sublist">
+            <div class="metric-row">
+              <span>Taupunkt</span>
+              <span id="outDewVal">– °C</span>
+            </div>
+            <div class="metric-row">
+              <span>Dampfdruck</span>
+              <span id="outVpVal">– hPa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="delta-box">
+        <span id="deltaLabel">Differenz (Innen − Außen):</span>
+        <span id="deltaVal" class="delta-val">–</span>
+      </div>
+    </section>
+
+    <!-- Außendaten: Live Open-Meteo oder eigener Sensor -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Außenwerte · Lübben (Spreewald)</h2>
+        <div class="segmented" role="tablist" aria-label="Quelle für Außenwerte">
+          <button id="modeLiveBtn" type="button" class="active">Open-Meteo</button>
+          <button id="modeManualBtn" type="button">Eigener Sensor</button>
+        </div>
+      </div>
+
+      <div id="apiErrorBox" class="notice hidden"></div>
+
+      <div id="liveMeta" class="outdoor-meta">
+        <span id="chipWeather" class="outdoor-chip">Wetter: –</span>
+        <span id="chipWind" class="outdoor-chip">Wind: –</span>
+        <span id="chipUpdated" class="outdoor-chip">Stand: –</span>
+      </div>
+
+      <div id="manualOutdoorBox" class="manual-outdoor hidden">
+        <div class="control-block">
+          <div class="control-top">
+            <label class="control-label" for="outTempNum">Außentemperatur (Sensor)</label>
+            <div class="stepper">
+              <button class="step-btn" type="button" data-target="outTemp" data-delta="-0.5">−</button>
+              <input id="outTempNum" class="num-input" type="number" inputmode="decimal" step="0.1" min="-25" max="45" value="8.0" />
+              <span class="unit-tag">°C</span>
+              <button class="step-btn" type="button" data-target="outTemp" data-delta="0.5">+</button>
+            </div>
+          </div>
+          <input id="outTempRange" type="range" min="-15" max="38" step="0.1" value="8.0" aria-label="Außentemperatur" />
+        </div>
+
+        <div class="control-block">
+          <div class="control-top">
+            <label class="control-label" for="outRhNum">Außenfeuchtigkeit (Sensor)</label>
+            <div class="stepper">
+              <button class="step-btn" type="button" data-target="outRh" data-delta="-1">−</button>
+              <input id="outRhNum" class="num-input" type="number" inputmode="numeric" step="1" min="10" max="100" value="85" />
+              <span class="unit-tag">%</span>
+              <button class="step-btn" type="button" data-target="outRh" data-delta="1">+</button>
+            </div>
+          </div>
+          <input id="outRhRange" type="range" min="15" max="100" step="1" value="85" aria-label="Relative Luftfeuchtigkeit außen" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Schimmel- & Effekt-Check -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Lüftungs-Effekt &amp; Schimmel-Check</h2>
+      </div>
+      <div class="info-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-label">Erwartete Feuchte nach Lüften</div>
+          <div id="afterRhVal" class="mini-stat-value">– %</div>
+          <div id="afterRhHint" class="mini-stat-hint">bei Rückerwärmung auf Innentemp.</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Empfohlene Stoßlüftdauer</div>
+          <div id="durationVal" class="mini-stat-value">–</div>
+          <div id="durationHint" class="mini-stat-hint">Querlüften (ΔT &amp; Wind)</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Schimmelgrenze (80 % r.F.)</div>
+          <div id="moldWallVal" class="mini-stat-value">– °C</div>
+          <div class="mini-stat-hint">kritische Außenwand-Temp.</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Tauwasser-Grenze (100 %)</div>
+          <div id="condWallVal" class="mini-stat-value">– °C</div>
+          <div class="mini-stat-hint">Kondensation an Glas/Ecken</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18-Stunden Lüftungsfenster -->
+    <section id="forecastCard" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Beste Lüftungsfenster (nächste 18 h)</h2>
+        <span id="bestWindowLabel" style="font-size:0.76rem;font-weight:700;color:var(--ok-badge);"></span>
+      </div>
+      <div id="forecastStrip" class="forecast-strip"></div>
+    </section>
+
+    <footer class="footer">
+      Koordinaten: Lübben (51,941° N, 13,897° O) · Wetterdaten: Open-Meteo (DWD ICON / EC) · Lokale Berechnung im Browser
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const LAT = 51.9410;
+      const LON = 13.8965;
+      const STORAGE_KEY = "lueftungsrechner_luebben_v1";
+
+      const state = {
+        inTemp: 19.0,
+        inRh: 58,
+        outTemp: 8.0,
+        outRh: 85,
+        windKmh: null,
+        windDir: null,
+        weatherCode: null,
+        updatedAt: null,
+        mode: "live", // "live" | "manual"
+        liveData: null,
+        hourly: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // --- Physik: Magnus-Formel (WMO / Sonntag über Wasser) ---
+      const A = 17.62;
+      const B = 243.12;
+
+      function saturationVaporPressure(tC) {
+        return 6.112 * Math.exp((A * tC) / (B + tC)); // hPa
+      }
+
+      function vaporPressure(tC, rh) {
+        return saturationVaporPressure(tC) * (rh / 100);
+      }
+
+      function dewPoint(tC, rh) {
+        const safeRh = Math.max(1, Math.min(100, rh));
+        const gamma = Math.log(safeRh / 100) + (A * tC) / (B + tC);
+        return (B * gamma) / (A - gamma);
+      }
+
+      function absoluteHumidity(tC, rh) {
+        const vp = vaporPressure(tC, rh);
+        return (216.7 * vp) / (tC + 273.15); // g/m³
+      }
+
+      // Wandtemperatur, bei der an der Oberfläche genau targetRh (z.B. 80 %) erreicht wird
+      function surfaceTempForRh(vpHpa, targetRh) {
+        const neededEs = vpHpa / (targetRh / 100);
+        if (neededEs <= 0) return -50;
+        const lnRatio = Math.log(neededEs / 6.112);
+        return (B * lnRatio) / (A - lnRatio);
+      }
+
+      function formatDE(num, digits = 1) {
+        if (num === null || num === undefined || Number.isNaN(num)) return "–";
+        return num.toFixed(digits).replace(".", ",");
+      }
+
+      function windDirLabel(deg) {
+        if (deg === null || deg === undefined) return "";
+        const dirs = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
+        return dirs[Math.round(((deg % 360) / 45)) % 8];
+      }
+
+      function weatherCodeToText(code) {
+        if (code === null || code === undefined) return "–";
+        const map = {
+          0: "Klar",
+          1: "Heiter",
+          2: "Teilw. bewölkt",
+          3: "Bedeckt",
+          45: "Nebel",
+          48: "Raureif-Nebel",
+          51: "Leichter Niesel",
+          53: "Nieselregen",
+          55: "Starker Niesel",
+          56: "Gefr. Niesel",
+          57: "St. gefr. Niesel",
+          61: "Leichter Regen",
+          63: "Regen",
+          65: "Starker Regen",
+          66: "Gefr. Regen",
+          67: "St. gefr. Regen",
+          71: "Leichter Schnee",
+          73: "Schneefall",
+          75: "Starker Schnee",
+          77: "Schneegriesel",
+          80: "Regenschauer",
+          81: "Schauer",
+          82: "Starke Schauer",
+          85: "Schneeschauer",
+          86: "St. Schneeschauer",
+          95: "Gewitter",
+          96: "Gewitter / Hagel",
+          99: "Starkes Gewitter"
+        };
+        return map[code] || `Code ${code}`;
+      }
+
+      function estimateDuration(inT, outT, windKmh) {
+        const dt = Math.abs(inT - outT);
+        const w = windKmh !== null ? windKmh : 10;
+        if (outT < 0) return w >= 15 ? "3–4 Min" : "4–5 Min";
+        if (dt >= 12) return w >= 15 ? "3–5 Min" : "5–7 Min";
+        if (dt >= 6)  return w >= 15 ? "5–8 Min" : "8–10 Min";
+        if (dt >= 3)  return "10–15 Min";
+        return "15–25 Min";
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            inTemp: state.inTemp,
+            inRh: state.inRh,
+            outTemp: state.outTemp,
+            outRh: state.outRh,
+            mode: state.mode
+          }));
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.inTemp === "number" && !Number.isNaN(p.inTemp)) state.inTemp = p.inTemp;
+          if (typeof p.inRh === "number" && !Number.isNaN(p.inRh)) state.inRh = p.inRh;
+          if (typeof p.outTemp === "number" && !Number.isNaN(p.outTemp)) state.outTemp = p.outTemp;
+          if (typeof p.outRh === "number" && !Number.isNaN(p.outRh)) state.outRh = p.outRh;
+          if (p.mode === "live" || p.mode === "manual") state.mode = p.mode;
+        } catch (e) {}
+      }
+
+      function syncInputs() {
+        $("inTempNum").value = state.inTemp.toFixed(1);
+        $("inTempRange").value = Math.min(30, Math.max(14, state.inTemp));
+        $("inRhNum").value = Math.round(state.inRh);
+        $("inRhRange").value = Math.min(85, Math.max(20, state.inRh));
+
+        $("outTempNum").value = state.outTemp.toFixed(1);
+        $("outTempRange").value = Math.min(38, Math.max(-15, state.outTemp));
+        $("outRhNum").value = Math.round(state.outRh);
+        $("outRhRange").value = Math.min(100, Math.max(15, state.outRh));
+
+        const isManual = state.mode === "manual";
+        $("modeLiveBtn").classList.toggle("active", !isManual);
+        $("modeManualBtn").classList.toggle("active", isManual);
+        $("manualOutdoorBox").classList.toggle("hidden", !isManual);
+        $("outColLabel").textContent = isManual ? "Draußen (Sensor)" : "Draußen (Live)";
+      }
+
+      function evaluateVerdict(inT, inRh, outT, outRh) {
+        const inAf = absoluteHumidity(inT, inRh);
+        const outAf = absoluteHumidity(outT, outRh);
+        const inTd = dewPoint(inT, inRh);
+        const outTd = dewPoint(outT, outRh);
+        const inVp = vaporPressure(inT, inRh);
+        const outVp = vaporPressure(outT, outRh);
+
+        const deltaAf = inAf - outAf; // > 0 => draußen trockener
+        const deltaTd = inTd - outTd; // > 0 => draußen trockener
+        const afterRhRaw = (outVp / saturationVaporPressure(inT)) * 100;
+        const afterRh = Math.min(100, Math.max(1, afterRhRaw));
+        const realisticAfterRh = inRh + (afterRh - inRh) * 0.72; // ~72 % Austausch bei Stoßlüften
+
+        const duration = estimateDuration(inT, outT, state.mode === "live" ? state.windKmh : null);
+
+        let level = "info";
+        let badge = "";
+        let headline = "";
+        let reason = "";
+        const pills = [];
+
+        // Entscheidungslogik
+        if (deltaTd >= 0.8 || deltaAf >= 0.5) {
+          // Außenluft ist klar absolut trockener
+          if (inRh >= 60) {
+            level = "ok";
+            badge = "Empfehlung · Entfeuchten";
+            headline = "Ja, jetzt kräftig stoßlüften!";
+            reason = `Die Außenluft ist absolut um ${formatDE(deltaAf, 1)} g/m³ trockener. Bei ${formatDE(inRh, 0)} % innen lohnt sich Lüften sofort – nach dem Erwärmen auf ${formatDE(inT, 1)} °C sinkt die Feuchte Richtung ${formatDE(realisticAfterRh, 0)} % (theoretisch ${formatDE(afterRh, 0)} %).`;
+          } else if (inRh >= 45) {
+            if (afterRh < 35) {
+              level = "warn";
+              badge = "Kurz lüften";
+              headline = "Nur kurz für Frischluft (max. 3 Min)";
+              reason = `Deine Raumluft liegt mit ${formatDE(inRh, 0)} % bereits im Wohlfühlbereich. Draußen ist es extrem trocken (${formatDE(outAf, 1)} g/m³) – langes Lüften drückt die Feuchte unter 40 % und begünstigt trockene Luft / Statik.`;
+            } else {
+              level = "ok";
+              badge = "Empfehlung · Ideal";
+              headline = "Ja, Lüften lohnt sich";
+              reason = `Außenluft bringt Frische und entfeuchtet sanft um ${formatDE(deltaAf, 1)} g/m³. Nach dem Schließen und Aufwärmen auf ${formatDE(inT, 1)} °C landet der Raum bei angenehmen ca. ${formatDE(realisticAfterRh, 0)} %.`;
+            }
+          } else if (inRh >= 40) {
+            level = "info";
+            badge = "Optional · Frischluft";
+            headline = "Nur bei Bedarf kurz stoßlüften";
+            reason = `Mit ${formatDE(inRh, 0)} % bist du bereits am unteren Wohlfühlrand. Draußen ist es noch trockener – kurzes Stoßlüften für Sauerstoff ist okay, danach Fenster direkt wieder schließen.`;
+          } else {
+            level = "warn";
+            badge = "Achtung · Sehr trocken";
+            headline = "Nur minimal lüften (Luft schon trocken)";
+            reason = `Drinnen sind es nur ${formatDE(inRh, 0)} % und die Außenluft ist absolut noch trockener (${formatDE(outAf, 1)} g/m³). Langes Lüften senkt die Feuchte weiter Richtung ${formatDE(afterRh, 0)} %.`;
+          }
+        } else if (deltaTd <= -0.8 || deltaAf <= -0.5) {
+          // Außenluft ist absolut feuchter
+          if (inRh < 40 && afterRh <= 55) {
+            level = "ok";
+            badge = "Empfehlung · Sanft befeuchten";
+            headline = "Ja, Lüften hebt die trockene Luft leicht an";
+            reason = `Deine Wohnung ist mit ${formatDE(inRh, 0)} % recht trocken. Die Außenluft enthält ${formatDE(-deltaAf, 1)} g/m³ mehr Wasser und bringt den Raum Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+          } else if (inT >= 23 && outT <= inT - 3 && afterRh <= 62) {
+            level = "warn";
+            badge = "Abwägen · Nur zum Kühlen";
+            headline = "Feuchte steigt – nur kurz zum Kühlen";
+            reason = `Draußen ist es kühler (${formatDE(outT, 1)} °C), aber absolut feuchter (+${formatDE(-deltaAf, 1)} g/m³). Zum Abkühlen kurz okay, die Raumfeuchte steigt dadurch aber Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+          } else {
+            level = "bad";
+            badge = "Fenster zu";
+            headline = "Nein, Fenster geschlossen halten!";
+            reason = `Die Außenluft enthält absolut ${formatDE(-deltaAf, 1)} g/m³ mehr Wasser als deine Raumluft (Taupunkt draußen ${formatDE(outTd, 1)} °C vs. drinnen ${formatDE(inTd, 1)} °C). Lüften holt Feuchtigkeit rein und hebt den Wert Richtung ${formatDE(realisticAfterRh, 0)} %.`;
+          }
+        } else {
+          // Praktisch gleich
+          if (inT >= 22.5 && outT <= inT - 2.5) {
+            level = "info";
+            badge = "Neutral · Kühleffekt";
+            headline = "Für Feuchte neutral – gut zum Kühlen";
+            reason = `Innen- und Außenluft tragen fast gleich viel Wasser (${formatDE(inAf, 1)} vs. ${formatDE(outAf, 1)} g/m³). Du entfeuchtest nicht, kannst aber die kühle Außenluft von ${formatDE(outT, 1)} °C mitnehmen.`;
+          } else {
+            level = "warn";
+            badge = "Neutral";
+            headline = "Kein Entfeuchtungseffekt";
+            reason = `Die absolute Wassermenge ist drinnen (${formatDE(inAf, 1)} g/m³) und draußen (${formatDE(outAf, 1)} g/m³) nahezu identisch. Nur kurz für Frischluft/CO₂ öffnen – die Luftfeuchtigkeit bleibt fast unverändert.`;
+          }
+        }
+
+        // Zusätzliche Praxis-Hinweise als Pills
+        pills.push(`Δ Absolut: ${deltaAf >= 0 ? "−" : "+"}${formatDE(Math.abs(deltaAf), 1)} g/m³`);
+        pills.push(`Ziel r.F.: ~${formatDE(afterRh, 0)} %`);
+        if (level === "ok" || level === "info") {
+          pills.push(`Dauer: ${duration}`);
+        }
+        if (inT <= 19.5 && inRh >= 58) {
+          pills.push("Kühler Raum: ≤ 55 % anpeilen");
+        }
+
+        return {
+          level, badge, headline, reason, pills,
+          inAf, outAf, inTd, outTd, inVp, outVp,
+          deltaAf, deltaTd, afterRh, realisticAfterRh, duration
+        };
+      }
+
+      function render() {
+        const res = evaluateVerdict(state.inTemp, state.inRh, state.outTemp, state.outRh);
+
+        // Verdict
+        const box = $("verdictBox");
+        box.className = `verdict ${res.level}`;
+        $("verdictBadge").textContent = res.badge;
+        $("verdictHeadline").textContent = res.headline;
+        $("verdictReason").textContent = res.reason;
+
+        const pillsEl = $("verdictPills");
+        pillsEl.innerHTML = "";
+        res.pills.forEach((p) => {
+          const span = document.createElement("span");
+          span.className = "pill";
+          span.textContent = p;
+          pillsEl.appendChild(span);
+        });
+
+        // Comfort tag indoor
+        let comfortText = "Ideal (40–55 %)";
+        let comfortColor = "var(--ok-badge)";
+        if (state.inRh >= 60) {
+          comfortText = "Zu feucht (≥ 60 %)";
+          comfortColor = "var(--bad-badge)";
+        } else if (state.inRh > 55) {
+          comfortText = state.inT <= 19.5 ? "Grenzwertig für kühlen Raum" : "Leicht erhöht";
+          comfortColor = "var(--warn-badge)";
+        } else if (state.inRh < 40) {
+          comfortText = "Eher trocken (< 40 %)";
+          comfortColor = "var(--warn-badge)";
+        }
+        $("indoorComfortTag").textContent = comfortText;
+        $("indoorComfortTag").style.color = comfortColor;
+
+        // Comparison card
+        $("inQuickVal").textContent = `${formatDE(state.inTemp, 1)} °C · ${Math.round(state.inRh)} %`;
+        $("outQuickVal").textContent = `${formatDE(state.outTemp, 1)} °C · ${Math.round(state.outRh)} %`;
+        $("inAfVal").textContent = formatDE(res.inAf, 1);
+        $("outAfVal").textContent = formatDE(res.outAf, 1);
+        $("inDewVal").textContent = `${formatDE(res.inTd, 1)} °C`;
+        $("outDewVal").textContent = `${formatDE(res.outTd, 1)} °C`;
+        $("inVpVal").textContent = `${formatDE(res.inVp, 1)} hPa`;
+        $("outVpVal").textContent = `${formatDE(res.outVp, 1)} hPa`;
+
+        const deltaEl = $("deltaVal");
+        if (res.deltaAf >= 0.3) {
+          $("deltaLabel").textContent = "Draußen absolut trockener um:";
+          deltaEl.textContent = `${formatDE(res.deltaAf, 1)} g/m³ (ΔTd ${formatDE(res.deltaTd, 1)} K)`;
+          deltaEl.style.color = "var(--ok-badge)";
+        } else if (res.deltaAf <= -0.3) {
+          $("deltaLabel").textContent = "Draußen absolut feuchter um:";
+          deltaEl.textContent = `+${formatDE(-res.deltaAf, 1)} g/m³ (ΔTd ${formatDE(res.deltaTd, 1)} K)`;
+          deltaEl.style.color = "var(--bad-badge)";
+        } else {
+          $("deltaLabel").textContent = "Unterschied (Innen vs. Außen):";
+          deltaEl.textContent = `${formatDE(Math.abs(res.deltaAf), 1)} g/m³ (praktisch gleich)`;
+          deltaEl.style.color = "var(--warn-badge)";
+        }
+
+        // Effect & Mold Check
+        $("afterRhVal").textContent = `${formatDE(res.realisticAfterRh, 0)} % (min. ${formatDE(res.afterRh, 0)} %)`;
+        $("afterRhHint").textContent = `nach Erwärmung auf ${formatDE(state.inTemp, 1)} °C`;
+
+        $("durationVal").textContent = res.duration;
+        const windNote = state.mode === "live" && state.windKmh !== null
+          ? `ΔT ${formatDE(Math.abs(state.inTemp - state.outTemp), 1)} K · Wind ${formatDE(state.windKmh, 0)} km/h`
+          : `bei ΔT ${formatDE(Math.abs(state.inTemp - state.outTemp), 1)} K (Querlüften)`;
+        $("durationHint").textContent = windNote;
+
+        const moldWall = surfaceTempForRh(res.inVp, 80);
+        $("moldWallVal").textContent = `≤ ${formatDE(moldWall, 1)} °C`;
+        $("condWallVal").textContent = `≤ ${formatDE(res.inTd, 1)} °C`;
+
+        renderForecast(res.inAf, res.inTd);
+      }
+
+      function renderForecast(inAf, inTd) {
+        const card = $("forecastCard");
+        const strip = $("forecastStrip");
+        if (!state.hourly || state.hourly.length === 0) {
+          card.classList.add("hidden");
+          return;
+        }
+
+        card.classList.remove("hidden");
+        strip.innerHTML = "";
+
+        let minAf = Infinity;
+        let bestHour = null;
+        const enriched = state.hourly.map((h) => {
+          const af = absoluteHumidity(h.temp, h.rh);
+          const td = dewPoint(h.temp, h.rh);
+          if (af < minAf) {
+            minAf = af;
+            bestHour = h.label;
+          }
+          return { ...h, af, td };
+        });
+
+        $("bestWindowLabel").textContent = bestHour ? `Trockenste Luft: ${bestHour} (${formatDE(minAf, 1)} g/m³)` : "";
+
+        enriched.forEach((h) => {
+          const diffTd = inTd - h.td;
+          let cls = "mid";
+          let label = "Neutral";
+          if (diffTd >= 0.8) { cls = "good"; label = "Trockener"; }
+          else if (diffTd <= -0.8) { cls = "bad"; label = "Feuchter"; }
+
+          const el = document.createElement("div");
+          el.className = "hour-card" + (h.af === minAf ? " best" : "");
+          el.innerHTML = `
+            <div class="hour-time">${h.label}</div>
+            <div class="hour-af">${formatDE(h.af, 1)} <span style="font-size:0.68rem;font-weight:600;color:var(--text-muted)">g/m³</span></div>
+            <div class="hour-temp">${formatDE(h.temp, 0)}° · ${Math.round(h.rh)}%</div>
+            <span class="hour-tag ${cls}">${label}</span>
+          `;
+          strip.appendChild(el);
+        });
+      }
+
+      async function fetchOpenMeteo() {
+        $("statusDot").className = "dot loading";
+        $("statusText").textContent = "Aktualisiere Lübben-Daten…";
+        $("apiErrorBox").classList.add("hidden");
+
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+          `&current=temperature_2m,relative_humidity_2m,dew_point_2m,wind_speed_10m,wind_direction_10m,weather_code` +
+          `&hourly=temperature_2m,relative_humidity_2m` +
+          `&timezone=Europe%2FBerlin&forecast_days=2`;
+
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+
+          const c = data.current;
+          if (!c || typeof c.temperature_2m !== "number" || typeof c.relative_humidity_2m !== "number") {
+            throw new Error("Unvollständige Wetterdaten");
+          }
+
+          state.liveData = {
+            temp: c.temperature_2m,
+            rh: c.relative_humidity_2m,
+            windKmh: c.wind_speed_10m,
+            windDir: c.wind_direction_10m,
+            weatherCode: c.weather_code,
+            time: c.time
+          };
+
+          state.windKmh = c.wind_speed_10m;
+          state.windDir = c.wind_direction_10m;
+          state.weatherCode = c.weather_code;
+          state.updatedAt = new Date();
+
+          if (state.mode === "live") {
+            state.outTemp = c.temperature_2m;
+            state.outRh = c.relative_humidity_2m;
+          }
+
+          // Parse next 18 hours from current time
+          state.hourly = [];
+          if (data.hourly && Array.isArray(data.hourly.time)) {
+            const now = new Date();
+            for (let i = 0; i < data.hourly.time.length; i++) {
+              const tStr = data.hourly.time[i];
+              const d = new Date(tStr);
+              if (d >= now && state.hourly.length < 18) {
+                const hh = String(d.getHours()).padStart(2, "0") + ":00";
+                state.hourly.push({
+                  label: hh,
+                  temp: data.hourly.temperature_2m[i],
+                  rh: data.hourly.relative_humidity_2m[i]
+                });
+              }
+            }
+          }
+
+          const timeLabel = state.updatedAt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+          $("statusDot").className = "dot";
+          $("statusText").textContent = `Lübben Live · Stand ${timeLabel} Uhr`;
+          $("chipWeather").textContent = `Wetter: ${weatherCodeToText(state.weatherCode)}`;
+          $("chipWind").textContent = `Wind: ${formatDE(state.windKmh, 0)} km/h ${windDirLabel(state.windDir)}`;
+          $("chipUpdated").textContent = `Abruf: ${timeLabel} Uhr`;
+
+          syncInputs();
+          savePrefs();
+          render();
+        } catch (err) {
+          $("statusDot").className = "dot error";
+          $("statusText").textContent = "Offline / Open-Meteo nicht erreichbar";
+          $("apiErrorBox").textContent =
+            "Konnte Open-Meteo gerade nicht laden (Offline oder blockiert). Du kannst auf „Eigener Sensor“ umschalten und die Außenwerte direkt eingeben.";
+          $("apiErrorBox").classList.remove("hidden");
+          render();
+        }
+      }
+
+      // --- Event Listeners ---
+      function bindControl(key, min, max, isInt) {
+        const numEl = $(key + "Num");
+        const rangeEl = $(key + "Range");
+
+        const update = (val) => {
+          let v = parseFloat(String(val).replace(",", "."));
+          if (Number.isNaN(v)) return;
+          v = Math.min(max, Math.max(min, v));
+          state[key] = isInt ? Math.round(v) : Math.round(v * 10) / 10;
+          syncInputs();
+          savePrefs();
+          render();
+        };
+
+        rangeEl.addEventListener("input", (e) => update(e.target.value));
+        numEl.addEventListener("change", (e) => update(e.target.value));
+        numEl.addEventListener("input", (e) => {
+          const v = parseFloat(e.target.value);
+          if (!Number.isNaN(v) && v >= min && v <= max) {
+            state[key] = isInt ? Math.round(v) : Math.round(v * 10) / 10;
+            rangeEl.value = state[key];
+            savePrefs();
+            render();
+          }
+        });
+      }
+
+      bindControl("inTemp", 10, 35, false);
+      bindControl("inRh", 15, 95, true);
+      bindControl("outTemp", -25, 45, false);
+      bindControl("outRh", 10, 100, true);
+
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.target;
+          const delta = parseFloat(btn.dataset.delta);
+          const limits = {
+            inTemp: [10, 35, false],
+            inRh: [15, 95, true],
+            outTemp: [-25, 45, false],
+            outRh: [10, 100, true]
+          }[key];
+          let next = state[key] + delta;
+          next = Math.min(limits[1], Math.max(limits[0], next));
+          state[key] = limits[2] ? Math.round(next) : Math.round(next * 10) / 10;
+          syncInputs();
+          savePrefs();
+          render();
+        });
+      });
+
+      $("modeLiveBtn").addEventListener("click", () => {
+        state.mode = "live";
+        if (state.liveData) {
+          state.outTemp = state.liveData.temp;
+          state.outRh = state.liveData.rh;
+        } else {
+          fetchOpenMeteo();
+        }
+        syncInputs();
+        savePrefs();
+        render();
+      });
+
+      $("modeManualBtn").addEventListener("click", () => {
+        state.mode = "manual";
+        syncInputs();
+        savePrefs();
+        render();
+      });
+
+      $("refreshBtn").addEventListener("click", () => {
+        state.mode = "live";
+        syncInputs();
+        fetchOpenMeteo();
+      });
+
+      // Theme Toggle
+      $("themeBtn").addEventListener("click", () => {
+        const root = document.documentElement;
+        const current = root.getAttribute("data-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (!current) {
+          root.setAttribute("data-theme", prefersDark ? "light" : "dark");
+        } else {
+          root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+        }
+      });
+
+      // Init
+      loadPrefs();
+      syncInputs();
+      render();
+      fetchOpenMeteo();
+    })();
+  </script>
+</body>
+</html>
